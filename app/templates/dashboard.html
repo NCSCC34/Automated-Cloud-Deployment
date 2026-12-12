@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monitoring Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Application Monitoring Dashboard</h1>
+
+        <div class="card">
+            <h3>Application Status</h3>
+            <p id="status">Checking...</p>
+        </div>
+
+        <div class="card">
+            <h3>Application Uptime</h3>
+            <p id="uptime">Loading...</p>
+        </div>
+
+    </div>
+
+    <script>
+        async function updateDashboard() {
+
+            try {
+
+                const response =
+                    await fetch("/api/status");
+
+                if (!response.ok) {
+                    throw new Error("Application unavailable");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("status").innerText =
+                    data.status;
+
+                document.getElementById("uptime").innerText =
+                    data.uptime_seconds + " seconds";
+
+            } catch (error) {
+
+                document.getElementById("status").innerText =
+                    "Unavailable";
+
+            }
+        }
+
+        updateDashboard();
+
+        setInterval(updateDashboard, 5000);
+    </script>
+
+</body>
+</html>
