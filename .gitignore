@@ -1,6 +1,19 @@
+# Virtual environments
 venv/
+.venv/
+.venv-1/
+.venv*/
+
+# Python cache files
 __pycache__/
 *.pyc
-.env
-monitoring.db
+*.pyo
+
+# Testing cache
 .pytest_cache/
+
+# Environment variables
+.env
+
+# Database
+monitoring.db
