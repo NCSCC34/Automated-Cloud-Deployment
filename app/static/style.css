@@ -251,3 +251,59 @@ footer {
         font-size: 28px;
     }
 }
+
+/* Deployment History Table */
+
+.history-table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 25px;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+    text-align: left;
+}
+
+.history-table th {
+    background: #202b45;
+    color: #c4b5fd;
+    padding: 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.history-table td {
+    padding: 16px;
+    color: #aab5ca;
+    border-bottom: 1px solid #293653;
+    font-size: 14px;
+}
+
+.history-table tbody tr:hover {
+    background: #202b45;
+}
+
+.history-table td:nth-child(4) {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.activity-card > p:not(.refresh-note) {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+    .history-table-container {
+        margin-top: 18px;
+    }
+
+    .history-table th,
+    .history-table td {
+        padding: 12px;
+    }
+}

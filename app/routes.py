@@ -1,11 +1,18 @@
 
 from flask import Blueprint, render_template, jsonify
 import time
-from datetime import datetime
+
+from monitor.database import (
+    initialize_database,
+    get_deployment_history
+)
 
 main = Blueprint("main", __name__)
 
 start_time = time.time()
+
+# Initialize database
+initialize_database()
 
 
 @main.route("/")
@@ -45,13 +52,24 @@ def application_status():
 
 
 @main.route("/api/deployment")
-def deployment_history():
+def latest_deployment():
     return jsonify({
-        "deployment_status": "Successful",
+        "deployment_status": "Not recorded",
         "application": "CloudOps Scope",
-        "version": "1.0.0",
-        "platform": "Docker",
-        "deployment_time": datetime.now().strftime(
-            "%d-%m-%Y %H:%M:%S"
-        )
+        "version": "--",
+        "platform": "--",
+        "deployment_time": "Not recorded"
+    })
+
+
+@main.route("/api/deployments")
+def deployment_history():
+
+    records = get_deployment_history(
+        event_type="docker_image_publish"
+    )
+
+    return jsonify({
+        "total_deployments": len(records),
+        "deployments": records
     })

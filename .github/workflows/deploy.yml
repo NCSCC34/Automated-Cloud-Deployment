@@ -1,5 +1,5 @@
 
-name: Cloud DevOps CI Pipeline
+name: CloudOps Scope CI Pipeline
 
 on:
   push:
@@ -56,3 +56,26 @@ jobs:
           context: .
           push: true
           tags: naveen088/cloudops-scope:latest
+
+      - name: Create Build History
+        if: success()
+        run: |
+          mkdir -p build-history
+          cat > build-history/build_metadata.json <<EOF
+          {
+            "build_id": "${{ github.run_number }}",
+            "image": "naveen088/cloudops-scope:latest",
+            "status": "Successful",
+            "platform": "Docker Hub",
+            "date_time_utc": "$(date -u +'%Y-%m-%d %H:%M:%S UTC')",
+            "commit_id": "${{ github.sha }}"
+          }
+          EOF
+
+      - name: Upload Build History
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudops-scope-build-history-${{ github.run_number }}
+          path: build-history/build_metadata.json
+          retention-days: 30

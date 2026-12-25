@@ -11,19 +11,20 @@
 <body>
 
     <nav class="navbar">
-        <div class="logo">☁ CloudOps Scope</div>
-        <a href="{{ url_for('main.home') }}" class="back-link">← Home</a>
+        <div class="logo">CloudOps Scope</div>
+        <a href="{{ url_for('main.home') }}" class="back-link">
+            BACK TO HOME
+        </a>
     </nav>
 
     <main class="dashboard">
 
         <div class="dashboard-heading">
             <div>
-                <span class="tag">SYSTEM OVERVIEW</span>
                 <h1>Monitoring Dashboard</h1>
-                <p>Monitor your application's health and performance.</p>
+                <p>Monitor your application and CI/CD activity.</p>
             </div>
-            <span class="live-label">● LIVE MONITORING</span>
+            <span class="live-label">LIVE MONITORING</span>
         </div>
 
         <!-- Monitoring Cards -->
@@ -33,7 +34,7 @@
             <div class="card">
                 <div class="card-top">
                     <span>Application Status</span>
-                    <span class="feature-icon">◉</span>
+                    <span class="feature-icon">●</span>
                 </div>
                 <h2 id="status">Checking...</h2>
                 <p>Current application availability</p>
@@ -68,7 +69,7 @@
 
         </section>
 
-        <!-- Deployment Information -->
+        <!-- Latest Deployment Information -->
 
         <section class="activity-card">
 
@@ -76,9 +77,7 @@
 
             <div class="info-row">
                 <span>Deployment Status</span>
-                <strong id="deployment-status" class="online-text">
-                    Loading...
-                </strong>
+                <strong id="deployment-status">Loading...</strong>
             </div>
 
             <div class="info-row">
@@ -95,6 +94,39 @@
                 <span>Deployment Date & Time</span>
                 <strong id="deployment-time">Loading...</strong>
             </div>
+
+        </section>
+
+        <!-- CI/CD Build History -->
+
+        <section class="activity-card">
+
+            <h2>CI/CD Build History</h2>
+            <p>History of Docker image builds and publishing through GitHub Actions.</p>
+
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Version</th>
+                            <th>Platform</th>
+                            <th>Status</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="deployment-history">
+                        <tr>
+                            <td colspan="5">Loading CI/CD build history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="history-count" class="refresh-note">
+                Loading records...
+            </p>
 
         </section>
 
@@ -127,6 +159,10 @@
 
     </main>
 
+    <footer>
+        CloudOps Scope | Automated Cloud Deployment and Monitoring
+    </footer>
+
     <!-- Dashboard JavaScript -->
 
     <script>
@@ -135,41 +171,31 @@
 
             try {
 
-                const statusResponse = await fetch("/api/status");
-                const healthResponse = await fetch("/health");
-                const deploymentResponse = await fetch("/api/deployment");
+                const responses = await Promise.all([
+                    fetch("/api/status"),
+                    fetch("/health"),
+                    fetch("/api/deployment")
+                ]);
 
-                if (!statusResponse.ok ||
-                    !healthResponse.ok ||
-                    !deploymentResponse.ok) {
+                if (responses.some(response => !response.ok)) {
                     throw new Error("Application unavailable");
                 }
 
-                const statusData = await statusResponse.json();
-                const healthData = await healthResponse.json();
-                const deploymentData = await deploymentResponse.json();
-
-                // Application Status
+                const statusData = await responses[0].json();
+                const healthData = await responses[1].json();
+                const deploymentData = await responses[2].json();
 
                 document.getElementById("status").innerText =
                     statusData.status;
 
-                // Application Uptime
-
                 document.getElementById("uptime").innerText =
                     statusData.uptime_seconds + " sec";
-
-                // Health Check
 
                 document.getElementById("health").innerText =
                     healthData.status;
 
-                // Response Time
-
                 document.getElementById("response-time").innerText =
                     healthData.response_time_ms + " ms";
-
-                // Deployment Information
 
                 document.getElementById("deployment-status").innerText =
                     deploymentData.deployment_status;
@@ -183,64 +209,119 @@
                 document.getElementById("deployment-time").innerText =
                     deploymentData.deployment_time;
 
-                // Online Status Styling
-
-                document.getElementById("status").className =
-                    "online-text";
-
-                document.getElementById("health").className =
-                    "online-text";
-
-                document.getElementById("response-time").className =
-                    "online-text";
-
-                document.getElementById("deployment-status").className =
-                    "online-text";
+                document.getElementById("status").className = "online-text";
+                document.getElementById("health").className = "online-text";
+                document.getElementById("response-time").className = "online-text";
 
             } catch (error) {
 
-                document.getElementById("status").innerText =
-                    "Unavailable";
+                document.getElementById("status").innerText = "Unavailable";
+                document.getElementById("uptime").innerText = "--";
+                document.getElementById("health").innerText = "Unhealthy";
+                document.getElementById("response-time").innerText = "--";
 
-                document.getElementById("uptime").innerText =
-                    "--";
+                document.getElementById("deployment-status").innerText = "Unavailable";
+                document.getElementById("deployment-version").innerText = "--";
+                document.getElementById("deployment-platform").innerText = "--";
+                document.getElementById("deployment-time").innerText = "--";
 
-                document.getElementById("health").innerText =
-                    "Unhealthy";
+                document.getElementById("status").className = "offline-text";
+                document.getElementById("health").className = "offline-text";
+                document.getElementById("deployment-status").className = "offline-text";
 
-                document.getElementById("response-time").innerText =
-                    "--";
-
-                document.getElementById("deployment-status").innerText =
-                    "Unavailable";
-
-                document.getElementById("deployment-version").innerText =
-                    "--";
-
-                document.getElementById("deployment-platform").innerText =
-                    "--";
-
-                document.getElementById("deployment-time").innerText =
-                    "--";
-
-                document.getElementById("status").className =
-                    "offline-text";
-
-                document.getElementById("health").className =
-                    "offline-text";
-
-                document.getElementById("deployment-status").className =
-                    "offline-text";
             }
         }
 
-        // Initial Dashboard Update
+
+        // CI/CD Build History
+
+        async function updateDeploymentHistory() {
+
+            const historyBody = document.getElementById("deployment-history");
+            const historyCount = document.getElementById("history-count");
+
+            try {
+
+                const response = await fetch("/api/deployments");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load CI/CD history");
+                }
+
+                const data = await response.json();
+
+                historyBody.replaceChildren();
+
+                if (data.deployments.length === 0) {
+
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+
+                    cell.colSpan = 5;
+                    cell.textContent = "No CI/CD build records available yet.";
+
+                    row.appendChild(cell);
+                    historyBody.appendChild(row);
+
+                } else {
+
+                    data.deployments.forEach(deployment => {
+
+                        const row = document.createElement("tr");
+
+                        const values = [
+                            deployment.id,
+                            deployment.version,
+                            deployment.platform,
+                            deployment.status,
+                            deployment.deployment_time
+                        ];
+
+                        values.forEach(value => {
+
+                            const cell = document.createElement("td");
+                            cell.textContent = value ?? "--";
+                            row.appendChild(cell);
+
+                        });
+
+                        historyBody.appendChild(row);
+
+                    });
+
+                }
+
+                historyCount.innerText =
+                    "Total CI/CD build records: " + data.total_deployments;
+
+            } catch (error) {
+
+                historyBody.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.textContent = "Unable to load CI/CD build history.";
+
+                row.appendChild(cell);
+                historyBody.appendChild(row);
+
+                historyCount.innerText = "History unavailable.";
+
+            }
+        }
+
+
+        // Initial Updates
 
         updateDashboard();
+        updateDeploymentHistory();
 
-        // Automatic Refresh Every 5 Seconds
+        // Automatic Refresh
 
         setInterval(updateDashboard, 5000);
+        setInterval(updateDeploymentHistory, 10000);
 
     </script>
 
