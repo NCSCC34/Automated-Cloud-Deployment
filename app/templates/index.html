@@ -1,27 +1,66 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Cloud DevOps System</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudOps Scope | Cloud Deployment & Monitoring</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <div class="container">
+    <nav class="navbar">
+        <div class="logo">☁ CloudOps Scope</div>
+        <span class="nav-label">CLOUD MANAGEMENT PLATFORM</span>
+    </nav>
 
-        <h1>Automated Cloud Deployment</h1>
+    <main class="hero">
+        <div class="hero-content">
 
-        <p>
-            Welcome to our Cloud Deployment
-            and Monitoring System.
-        </p>
+            <span class="tag">● SMART CLOUD MONITORING</span>
 
-        <a href="/dashboard">
-            <button>Open Monitoring Dashboard</button>
-        </a>
+            <h1>
+                Deploy Smarter.<br>
+                <span>Monitor Better.</span>
+            </h1>
 
-    </div>
+            <p class="hero-description">
+                A centralized platform to automate cloud deployment,
+                monitor application health and track system performance
+                with ease.
+            </p>
+
+            <a href="{{ url_for('main.dashboard') }}" class="primary-button">
+                Open Monitoring Dashboard →
+            </a>
+
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">⚙</span>
+                    <h3>Automated Deployment</h3>
+                    <p>Simplified application deployment.</p>
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">📊</span>
+                    <h3>Live Monitoring</h3>
+                    <p>View application status and uptime.</p>
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">🛡</span>
+                    <h3>Health Checks</h3>
+                    <p>Check application availability.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        CloudOps Scope © 2026 | Automated Cloud Deployment & Monitoring
+    </footer>
 
 </body>
 </html>

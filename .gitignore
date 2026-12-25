@@ -17,3 +17,4 @@ __pycache__/
 
 # Database
 monitoring.db
+.env

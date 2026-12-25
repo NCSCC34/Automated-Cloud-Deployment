@@ -1,61 +1,247 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Monitoring Dashboard</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudOps Scope | Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <div class="container">
+    <nav class="navbar">
+        <div class="logo">☁ CloudOps Scope</div>
+        <a href="{{ url_for('main.home') }}" class="back-link">← Home</a>
+    </nav>
 
-        <h1>Application Monitoring Dashboard</h1>
+    <main class="dashboard">
 
-        <div class="card">
-            <h3>Application Status</h3>
-            <p id="status">Checking...</p>
+        <div class="dashboard-heading">
+            <div>
+                <span class="tag">SYSTEM OVERVIEW</span>
+                <h1>Monitoring Dashboard</h1>
+                <p>Monitor your application's health and performance.</p>
+            </div>
+            <span class="live-label">● LIVE MONITORING</span>
         </div>
 
-        <div class="card">
-            <h3>Application Uptime</h3>
-            <p id="uptime">Loading...</p>
-        </div>
+        <!-- Monitoring Cards -->
 
-    </div>
+        <section class="dashboard-grid">
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Application Status</span>
+                    <span class="feature-icon">◉</span>
+                </div>
+                <h2 id="status">Checking...</h2>
+                <p>Current application availability</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Application Uptime</span>
+                    <span class="feature-icon">◷</span>
+                </div>
+                <h2 id="uptime">Loading...</h2>
+                <p>Time since application started</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Health Check</span>
+                    <span class="feature-icon">✓</span>
+                </div>
+                <h2 id="health">Checking...</h2>
+                <p>Application health endpoint</p>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span>Response Time</span>
+                    <span class="feature-icon">⚡</span>
+                </div>
+                <h2 id="response-time">Checking...</h2>
+                <p>Health check response time</p>
+            </div>
+
+        </section>
+
+        <!-- Deployment Information -->
+
+        <section class="activity-card">
+
+            <h2>Latest Deployment Information</h2>
+
+            <div class="info-row">
+                <span>Deployment Status</span>
+                <strong id="deployment-status" class="online-text">
+                    Loading...
+                </strong>
+            </div>
+
+            <div class="info-row">
+                <span>Application Version</span>
+                <strong id="deployment-version">Loading...</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Deployment Platform</span>
+                <strong id="deployment-platform">Loading...</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Deployment Date & Time</span>
+                <strong id="deployment-time">Loading...</strong>
+            </div>
+
+        </section>
+
+        <!-- System Information -->
+
+        <section class="activity-card">
+
+            <h2>System Information</h2>
+
+            <div class="info-row">
+                <span>Platform</span>
+                <strong>CloudOps Scope</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Monitoring Interval</span>
+                <strong>5 Seconds</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Monitoring Status</span>
+                <strong class="online-text">Active</strong>
+            </div>
+
+        </section>
+
+        <p class="refresh-note">
+            Dashboard refreshes automatically every 5 seconds.
+        </p>
+
+    </main>
+
+    <!-- Dashboard JavaScript -->
 
     <script>
+
         async function updateDashboard() {
 
             try {
 
-                const response =
-                    await fetch("/api/status");
+                const statusResponse = await fetch("/api/status");
+                const healthResponse = await fetch("/health");
+                const deploymentResponse = await fetch("/api/deployment");
 
-                if (!response.ok) {
+                if (!statusResponse.ok ||
+                    !healthResponse.ok ||
+                    !deploymentResponse.ok) {
                     throw new Error("Application unavailable");
                 }
 
-                const data = await response.json();
+                const statusData = await statusResponse.json();
+                const healthData = await healthResponse.json();
+                const deploymentData = await deploymentResponse.json();
+
+                // Application Status
 
                 document.getElementById("status").innerText =
-                    data.status;
+                    statusData.status;
+
+                // Application Uptime
 
                 document.getElementById("uptime").innerText =
-                    data.uptime_seconds + " seconds";
+                    statusData.uptime_seconds + " sec";
+
+                // Health Check
+
+                document.getElementById("health").innerText =
+                    healthData.status;
+
+                // Response Time
+
+                document.getElementById("response-time").innerText =
+                    healthData.response_time_ms + " ms";
+
+                // Deployment Information
+
+                document.getElementById("deployment-status").innerText =
+                    deploymentData.deployment_status;
+
+                document.getElementById("deployment-version").innerText =
+                    deploymentData.version;
+
+                document.getElementById("deployment-platform").innerText =
+                    deploymentData.platform;
+
+                document.getElementById("deployment-time").innerText =
+                    deploymentData.deployment_time;
+
+                // Online Status Styling
+
+                document.getElementById("status").className =
+                    "online-text";
+
+                document.getElementById("health").className =
+                    "online-text";
+
+                document.getElementById("response-time").className =
+                    "online-text";
+
+                document.getElementById("deployment-status").className =
+                    "online-text";
 
             } catch (error) {
 
                 document.getElementById("status").innerText =
                     "Unavailable";
 
+                document.getElementById("uptime").innerText =
+                    "--";
+
+                document.getElementById("health").innerText =
+                    "Unhealthy";
+
+                document.getElementById("response-time").innerText =
+                    "--";
+
+                document.getElementById("deployment-status").innerText =
+                    "Unavailable";
+
+                document.getElementById("deployment-version").innerText =
+                    "--";
+
+                document.getElementById("deployment-platform").innerText =
+                    "--";
+
+                document.getElementById("deployment-time").innerText =
+                    "--";
+
+                document.getElementById("status").className =
+                    "offline-text";
+
+                document.getElementById("health").className =
+                    "offline-text";
+
+                document.getElementById("deployment-status").className =
+                    "offline-text";
             }
         }
 
+        // Initial Dashboard Update
+
         updateDashboard();
 
+        // Automatic Refresh Every 5 Seconds
+
         setInterval(updateDashboard, 5000);
+
     </script>
 
 </body>
